@@ -1,0 +1,76 @@
+# zrb-cli-model
+
+A pydantic-ai `Model` whose answers come from `claude` or `agy` instead of an
+API. zrb keeps its loop, its tools, its approval gate and its goal judge; the CLI
+lends only the words.
+
+## Why this shape
+
+A CLI is an agent, not a completion endpoint. Given a tool schema it will not
+use it, and given a prompt it runs its own loop with its own tools. Two ways to
+bridge that:
+
+- **MCP** — serve zrb's tools and let the CLI's loop call them. The tools run,
+  but the CLI decides when, and zrb's gates stop being in the path.
+- **A forced decision** — give the CLI a JSON schema that is *call a tool, or
+  answer*, and translate its reply into pydantic-ai parts. zrb's loop then runs
+  the tool exactly as it runs a native model's tool call.
+
+This package does the second. `--json-schema` is honored by both CLIs:
+
+```console
+$ claude -p --json-schema '{"type":"object","properties":{"say":{"type":"string"}},"required":["say"]}' "Say hi."
+{"say":"Hi!"}
+
+$ agy --output-format json --json-schema '{…}' -p='Say hi.'
+{"status":"SUCCESS","structured_output":{"say":"Hi!"},"usage":{…}}
+```
+
+## Use
+
+```python
+from zrb_cli_model import CliModel, ClaudeDriver
+
+model = CliModel(ClaudeDriver(), system_prompt_file="/tmp/tara-system.txt")
+```
+
+Inside zrb, nothing in zrb changes — `install()` wraps the public getter borg
+already uses:
+
+```python
+import zrb_cli_model.hook
+zrb_cli_model.hook.install()          # from borg's zrb_init.py, one line
+```
+
+then
+
+```console
+ZRB_CLI_MODEL=claude zrb llm chat
+```
+
+| Environment variable | Meaning |
+|---|---|
+| `ZRB_CLI_MODEL` | `claude` or `agy`; unset leaves zrb exactly as it was |
+| `ZRB_CLI_MODEL_BINARY` | path to the binary, if it is not on `PATH` |
+| `ZRB_CLI_MODEL_NAME` | the model name reported to zrb and the usage log |
+| `ZRB_CLI_MODEL_SYSTEM_PROMPT` | file whose text replaces the CLI's own prompt (claude only) |
+
+## What it does not do, yet
+
+- **Nothing streams in real time.** The CLI returns one object, so the reply
+  arrives whole; `request_stream` replays it as start/delta events so a
+  streaming consumer still works.
+- **The history is re-sent every round.** Cheaper would be resuming the CLI's
+  session, but zrb compacts and re-injects live context, and a resumed copy
+  would drift from it silently.
+- **agy gets no system prompt.** It has no flag for one; its harness prompt sits
+  above whatever you pass. Claude first, for that reason.
+- **Each round pays the CLI's own overhead** — measured at roughly 10k tokens on
+  agy and 24k on Claude Code for a one-word turn, before zrb's history arrives.
+
+## Tests
+
+```console
+python -m pytest                     # unit tests, no network
+ZRB_CLI_MODEL_E2E=1 python -m pytest -m integration   # runs the real binary
+```

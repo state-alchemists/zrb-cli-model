@@ -24,7 +24,7 @@ ENV_BINARY = "ZRB_CLI_MODEL_BINARY"
 _installed: CliModel | None = None
 
 
-def _driver_for(name: str) -> "CliDriver":
+def _driver_for(name: str) -> CliDriver:
     # Imported here so a process that never installs never pays for them.
     binary = os.environ.get(ENV_BINARY) or None
     if name == "claude":

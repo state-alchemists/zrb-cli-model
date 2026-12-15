@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,11 +8,34 @@ version = "0.1.0"
 description = "A pydantic-ai model whose decisions come from claude or agy, so zrb keeps its own tools"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Go Frendi Gunawan", email = "gofrendiasgard@gmail.com" }]
+keywords = ["zrb", "pydantic-ai", "LLM", "agent", "Claude Code", "CLI", "model"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 dependencies = ["pydantic-ai-slim>=2.77,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/state-alchemists/zrb-cli-model"
+Repository = "https://github.com/state-alchemists/zrb-cli-model"
+Issues = "https://github.com/state-alchemists/zrb-cli-model/issues"
+Changelog = "https://github.com/state-alchemists/zrb-cli-model/blob/main/CHANGELOG.md"
+Zrb = "https://github.com/state-alchemists/zrb"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -22,3 +45,10 @@ testpaths = ["tests"]
 markers = [
     "integration: runs the real claude or agy binary (set ZRB_CLI_MODEL_E2E=1)",
 ]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]

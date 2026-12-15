@@ -10,13 +10,15 @@ from pydantic_ai.messages import (
     UserPromptPart,
 )
 from pydantic_ai.tools import ToolDefinition
-
 from zrb_cli_model.prompt import REPLY_INSTRUCTION, render
 
 BASH = ToolDefinition(
     name="bash",
     description="Run a shell command",
-    parameters_json_schema={"type": "object", "properties": {"cmd": {"type": "string"}}},
+    parameters_json_schema={
+        "type": "object",
+        "properties": {"cmd": {"type": "string"}},
+    },
 )
 
 

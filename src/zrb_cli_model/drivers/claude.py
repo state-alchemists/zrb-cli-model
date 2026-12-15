@@ -15,8 +15,8 @@ from __future__ import annotations
 
 import json
 
-from .base import CliError, Report, normalise_usage
 from ..protocol import decode
+from .base import CliError, Report, normalise_usage
 
 DEFAULT_BINARY = "claude"
 

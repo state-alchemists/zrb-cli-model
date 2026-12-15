@@ -1,8 +1,17 @@
 # zrb-cli-model
 
+[![Test](https://github.com/state-alchemists/zrb-cli-model/actions/workflows/test.yml/badge.svg)](https://github.com/state-alchemists/zrb-cli-model/actions/workflows/test.yml)
+[![PyPI](https://img.shields.io/pypi/v/zrb-cli-model.svg)](https://pypi.org/project/zrb-cli-model/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A pydantic-ai `Model` whose answers come from `claude` or `agy` instead of an
 API. zrb keeps its loop, its tools, its approval gate and its goal judge; the CLI
 lends only the words.
+
+```console
+pip install zrb-cli-model
+```
+
 
 ## Why this shape
 

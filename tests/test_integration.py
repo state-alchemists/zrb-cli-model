@@ -10,7 +10,6 @@ import pytest
 from pydantic_ai.messages import ModelRequest, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.tools import ToolDefinition
-
 from zrb_cli_model.drivers.claude import ClaudeDriver
 from zrb_cli_model.model import CliModel
 
@@ -26,7 +25,9 @@ pytestmark = [
 def test_claude_answers_through_the_model():
     model = CliModel(ClaudeDriver())
     messages = [ModelRequest(parts=[UserPromptPart("Say hi in three words.")])]
-    response = asyncio.run(model.request(messages, None, ModelRequestParameters(function_tools=[])))
+    response = asyncio.run(
+        model.request(messages, None, ModelRequestParameters(function_tools=[]))
+    )
     text = "".join(
         part.content for part in response.parts if isinstance(part, TextPart)
     )

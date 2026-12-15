@@ -21,7 +21,6 @@ from pydantic_ai.messages import (
     TextPart,
     ToolCallPart,
 )
-from pydantic_ai.usage import RequestUsage
 from pydantic_ai.models import (
     CompletedStreamedResponse,
     Model,
@@ -29,6 +28,7 @@ from pydantic_ai.models import (
     StreamedResponse,
 )
 from pydantic_ai.settings import ModelSettings
+from pydantic_ai.usage import RequestUsage
 
 from . import prompt as prompt_renderer
 from .drivers.base import CliDriver, CliError, Report, run
@@ -94,7 +94,9 @@ class CliModel(Model):
         real time; `replay_events=True` still produces the start/delta events a
         streaming consumer expects, instead of handing it a silent stream.
         """
-        response = await self.request(messages, model_settings, model_request_parameters)
+        response = await self.request(
+            messages, model_settings, model_request_parameters
+        )
         yield CompletedStreamedResponse(
             response,
             model_request_parameters=model_request_parameters,

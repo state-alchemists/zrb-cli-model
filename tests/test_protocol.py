@@ -1,7 +1,6 @@
 """The decision shape: a tool call or an answer, and nothing else."""
 
 import pytest
-
 from zrb_cli_model.protocol import (
     Answer,
     ProtocolError,

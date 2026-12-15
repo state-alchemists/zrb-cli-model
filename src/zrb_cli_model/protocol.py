@@ -12,8 +12,9 @@ which is the same path a native model's bad arguments take.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any
 
 TOOL_KEY = "tool"
 ARGUMENTS_KEY = "arguments"
@@ -63,7 +64,9 @@ def build_schema(tool_names: Iterable[str]) -> dict[str, Any]:
     if not names:
         return {
             "type": "object",
-            "properties": {SAY_KEY: {"type": "string", "description": _SAY_DESCRIPTION}},
+            "properties": {
+                SAY_KEY: {"type": "string", "description": _SAY_DESCRIPTION}
+            },
             "required": [SAY_KEY],
             "additionalProperties": False,
         }
@@ -102,7 +105,9 @@ def parse_decision(payload: object, known_tools: Iterable[str] = ()) -> Decision
             raise ProtocolError(f"unknown tool {name!r}; offered {sorted(known)}")
         arguments = payload.get(ARGUMENTS_KEY) or {}
         if not isinstance(arguments, dict):
-            raise ProtocolError(f"arguments must be an object, got {type(arguments).__name__}")
+            raise ProtocolError(
+                f"arguments must be an object, got {type(arguments).__name__}"
+            )
         return ToolCall(tool_name=str(name), arguments=arguments)
     say = payload.get(SAY_KEY)
     if isinstance(say, str):

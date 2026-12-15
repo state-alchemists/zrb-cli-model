@@ -25,7 +25,10 @@ bridge that:
   answer*, and translate its reply into pydantic-ai parts. zrb's loop then runs
   the tool exactly as it runs a native model's tool call.
 
-This package does the second. `--json-schema` is honored by both CLIs:
+This package does the second. When the turn's agent declares an `output_type`,
+the schema offers pydantic-ai's output tool beside the work's tools, so the
+answer comes back in the shape the turn reads rather than as prose it rejects.
+Both CLIs honor `--json-schema`:
 
 ```console
 $ claude -p --json-schema '{"type":"object","properties":{"say":{"type":"string"}},"required":["say"]}' "Say hi."

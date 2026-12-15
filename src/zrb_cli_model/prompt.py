@@ -32,6 +32,16 @@ REPLY_INSTRUCTION = (
     "Otherwise put the reply in `say`."
 )
 
+#: The rule when the turn is shaped. It names the output call as what the turn
+#: reads without claiming prose is refused: a turn that also takes text is still
+#: better served by the call, so one wording covers both.
+SHAPED_REPLY_INSTRUCTION = (
+    "Reply with exactly one JSON object and nothing else. "
+    "Name a tool in `tool` when the work needs one. "
+    "When the turn is finished, name {names} in `tool` and put every field of the "
+    "answer in `arguments` — that call is what this turn reads."
+)
+
 
 def _as_text(content: Any) -> str:
     """A message's content as text, whatever shape it arrived in."""
@@ -50,6 +60,25 @@ def _tool_catalog(tools: Iterable[ToolDefinition]) -> str:
         for tool in tools
     ]
     return json.dumps(entries, indent=2, ensure_ascii=False, default=str)
+
+
+def _tool_names(tools: Iterable[ToolDefinition]) -> str:
+    return ", ".join(f"`{tool.name}`" for tool in tools)
+
+
+def _output_section(tools: list[ToolDefinition]) -> str:
+    """The answer's shape, set apart from the tools that do the work."""
+    return (
+        "## The answer's shape\n"
+        f"A finished turn is a call to {_tool_names(tools)}, with every field of "
+        "the answer in its `arguments`.\n\n" + _tool_catalog(tools)
+    )
+
+
+def _reply_instruction(output_tools: list[ToolDefinition]) -> str:
+    if not output_tools:
+        return REPLY_INSTRUCTION
+    return SHAPED_REPLY_INSTRUCTION.format(names=_tool_names(output_tools))
 
 
 def _request_lines(request: ModelRequest, instructions_seen: set[str]) -> list[str]:
@@ -91,8 +120,14 @@ def _response_lines(response: ModelResponse) -> list[str]:
 def render(
     messages: Iterable[ModelMessage],
     tools: Iterable[ToolDefinition] = (),
+    output_tools: Iterable[ToolDefinition] = (),
 ) -> str:
-    """The whole prompt: instructions, the tools on offer, the history, the rule."""
+    """The whole prompt: instructions, the tools on offer, the history, the rule.
+
+    `output_tools` is kept apart from `tools` because it is not more work to do:
+    it is the shape the answer has to arrive in, and a CLI shown only the work's
+    tools answers in prose a shaped turn cannot read.
+    """
     sections: list[str] = []
     instructions_seen: set[str] = set()
     history: list[str] = []
@@ -103,12 +138,15 @@ def render(
             history.extend(_response_lines(message))
 
     tool_list = list(tools)
+    output_list = list(output_tools)
     if tool_list:
         sections.append(
             "## Tools you may call\n"
             "Call one only when the work needs it. Arguments must match the "
             "parameters given here.\n\n" + _tool_catalog(tool_list)
         )
+    if output_list:
+        sections.append(_output_section(output_list))
     sections.append("## Conversation so far\n" + "\n\n".join(history))
-    sections.append("## Your reply\n" + REPLY_INSTRUCTION)
+    sections.append("## Your reply\n" + _reply_instruction(output_list))
     return "\n\n".join(sections)

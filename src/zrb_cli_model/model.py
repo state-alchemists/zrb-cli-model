@@ -29,6 +29,7 @@ from pydantic_ai.models import (
     StreamedResponse,
 )
 from pydantic_ai.settings import ModelSettings
+from pydantic_ai.tools import ToolDefinition
 from pydantic_ai.usage import RequestUsage
 
 from . import prompt as prompt_renderer
@@ -36,6 +37,17 @@ from .drivers.base import CliDriver, CliError, Report, run
 from .protocol import Answer, ToolCall, build_schema, parse_decision
 
 Runner = Callable[[list[str]], str]
+
+
+def _offered_tools(parameters: ModelRequestParameters) -> list[ToolDefinition]:
+    """Every tool this turn may name, the answer's shape included.
+
+    pydantic-ai keeps the output shape out of `function_tools`: a shaped turn
+    arrives with an output tool (``final_result``) in `output_tools` instead. A
+    model told only about the work's tools cannot send the shape the turn is
+    waiting for, so the turn spends its retries and fails.
+    """
+    return [*parameters.function_tools, *parameters.output_tools]
 
 
 def _default_runner(timeout: float) -> Runner:
@@ -109,9 +121,13 @@ class CliModel(Model):
         messages: list[ModelMessage],
         model_request_parameters: ModelRequestParameters,
     ) -> Report:
-        tools = list(model_request_parameters.function_tools)
+        tools = _offered_tools(model_request_parameters)
         schema = build_schema(tool.name for tool in tools)
-        text = prompt_renderer.render(messages, tools)
+        text = prompt_renderer.render(
+            messages,
+            model_request_parameters.function_tools,
+            model_request_parameters.output_tools,
+        )
         argv = self._driver.build_argv(
             text, schema, self._system_prompt_file, self._model
         )
@@ -122,7 +138,7 @@ class CliModel(Model):
         report: Report,
         model_request_parameters: ModelRequestParameters,
     ) -> ModelResponse:
-        known = [tool.name for tool in model_request_parameters.function_tools]
+        known = [tool.name for tool in _offered_tools(model_request_parameters)]
         try:
             decision = parse_decision(report.payload, known)
         except ValueError as rejected:

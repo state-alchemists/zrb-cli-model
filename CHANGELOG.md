@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: an agent with an `output_type` failed every round.** pydantic-ai keeps a
+  shaped turn's answer out of `function_tools`: it arrives as an output tool
+  (`final_result`) in `output_tools`. `CliModel` read only `function_tools`, so
+  the CLI was handed a schema offering no way to answer, replied in prose, and
+  the turn raised `UnexpectedModelBehavior` after spending its retries. The
+  output tool is now in the schema, in the tool catalog and in the reply rule,
+  and its call is accepted as a tool call. This is what broke the voice turn
+  (`SpokenReply`) and every judge built from an output type.
+
 ## 0.1.3
 
 - **Publishing runs on a tag, not on a laptop.** Pushing `v*` runs

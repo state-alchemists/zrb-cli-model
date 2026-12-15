@@ -73,3 +73,33 @@ def test_a_past_tool_call_and_its_result_are_both_shown():
 def test_the_reply_rule_closes_the_prompt():
     text = render([_request(UserPromptPart("go"))])
     assert text.rstrip().endswith(REPLY_INSTRUCTION)
+
+
+OUTPUT = ToolDefinition(
+    name="final_result",
+    description="The answer, in the shape the turn asked for",
+    parameters_json_schema={
+        "type": "object",
+        "properties": {"spoken": {"type": "string"}, "body": {"type": "string"}},
+        "required": ["spoken", "body"],
+    },
+)
+
+
+def test_the_answer_shape_is_kept_apart_from_the_work_tools():
+    text = render([_request(UserPromptPart("go"))], [BASH], [OUTPUT])
+    assert "Tools you may call" in text
+    assert "The answer's shape" in text
+    assert text.index("Tools you may call") < text.index("The answer's shape")
+
+
+def test_the_answer_shape_carries_its_fields():
+    text = render([_request(UserPromptPart("go"))], [], [OUTPUT])
+    assert "`final_result`" in text
+    assert '"spoken"' in text and '"body"' in text
+
+
+def test_the_reply_rule_names_the_answer_shape():
+    text = render([_request(UserPromptPart("go"))], [], [OUTPUT])
+    assert "`final_result`" in text.split("## Your reply")[1]
+    assert not text.endswith(REPLY_INSTRUCTION)

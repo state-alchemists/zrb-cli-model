@@ -20,6 +20,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   review:
     # Two separate guards, and under this event both are about secrets: a

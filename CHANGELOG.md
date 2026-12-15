@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.2
+
+- **Fix: a round on `claude` reported no tokens and no cost.** The driver passed
+  `--json-schema` without `--output-format json`, so `claude -p` printed the bare
+  decision and zrb filed every round as 0 input / 0 output / 0 cache. It now asks
+  for the envelope and reads `usage` from it.
+- **The bill the CLI reports reaches the usage zrb records.** `Report` carries a
+  `cost`, the claude driver reads `total_cost_usd`, and `CliModel` sets
+  `RequestUsage.cost` from it. pydantic-ai never overwrites a cost already set,
+  and its own price table cannot know `cli-claude`, so this is the only way the
+  cost column stops being empty. Where the CLI reports none, the cost stays
+  `None` — unpriced, not free.
+
 ## 0.1.1
 
 - `Requires-Python` is now `>=3.11`, which is what `pydantic-ai-slim` 2.77

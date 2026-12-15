@@ -1,6 +1,7 @@
 """The model: a decision in, a pydantic-ai part out, with no process involved."""
 
 import asyncio
+from decimal import Decimal
 
 import pytest
 from pydantic_ai.messages import (
@@ -104,3 +105,13 @@ def test_streaming_replays_the_finished_response():
 
     events = asyncio.run(consume())
     assert events, "a streaming consumer must see at least one event"
+
+
+def test_a_reported_bill_reaches_the_usage():
+    usage = CliModel._usage(Report(payload={}, usage={"input_tokens": 3}, cost=0.5))
+    assert usage.cost == Decimal("0.5")
+    assert usage.input_tokens == 3
+
+
+def test_an_unreported_bill_stays_unknown():
+    assert CliModel._usage(Report(payload={})).cost is None

@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
+from decimal import Decimal
 
 from pydantic_ai.messages import (
     ModelMessage,
@@ -147,6 +148,10 @@ class CliModel(Model):
             output_tokens=usage.get("output_tokens", 0),
             cache_read_tokens=usage.get("cache_read_tokens", 0),
             cache_write_tokens=usage.get("cache_write_tokens", 0),
+            # What the CLI said it cost. pydantic-ai never overwrites a cost that
+            # is already set, so this beats its price table; when the CLI reported
+            # none, `None` says unpriced rather than free.
+            cost=Decimal(str(report.cost)) if report.cost is not None else None,
         )
 
 

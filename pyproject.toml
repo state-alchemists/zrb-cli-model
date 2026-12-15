@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zrb-cli-model"
-version = "0.1.1"
+version = "0.1.2"
 description = "A pydantic-ai model whose decisions come from claude or agy, so zrb keeps its own tools"
 readme = "README.md"
 requires-python = ">=3.11"

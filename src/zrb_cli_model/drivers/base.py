@@ -18,6 +18,9 @@ class Report:
     payload: object
     usage: dict[str, int] = field(default_factory=dict)
     raw: str = ""
+    # The bill the CLI reported for this round. `None` means it reported none,
+    # which is not the same as nothing spent.
+    cost: float | None = None
 
 
 class CliError(RuntimeError):
@@ -72,6 +75,17 @@ def normalise_usage(raw: object) -> dict[str, int]:
         if name is not None and isinstance(value, int) and not isinstance(value, bool):
             usage[name] = value
     return usage
+
+
+def normalise_cost(raw: object) -> float | None:
+    """The bill a CLI printed, or ``None`` when it printed none.
+
+    A bool is an `int` in Python and a string is not a number; neither is money,
+    so both are refused rather than coerced. Zero is a real answer and passes.
+    """
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return float(raw)
+    return None
 
 
 def run(argv: list[str], stdin: str | None = None, timeout: float = 600.0) -> str:

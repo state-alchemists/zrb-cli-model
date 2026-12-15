@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 
 from ..protocol import decode
-from .base import CliError, Report, normalise_usage
+from .base import CliError, Report, normalise_cost, normalise_usage
 
 DEFAULT_BINARY = "claude"
 
@@ -39,6 +39,10 @@ class ClaudeDriver:
         argv = [
             self._binary,
             "-p",
+            # The envelope is the only place this CLI says what it spent. Bare,
+            # `-p` prints the object alone and the round files as zero tokens.
+            "--output-format",
+            "json",
             "--json-schema",
             json.dumps(schema, ensure_ascii=False),
         ]
@@ -53,15 +57,18 @@ class ClaudeDriver:
     def parse(self, stdout: str) -> Report:
         payload = decode(stdout)
         usage: dict[str, int] = {}
+        cost: float | None = None
         if isinstance(payload, dict):
             # A run that wrapped its result in the CLI's own envelope.
             if "structured_output" in payload:
                 usage = normalise_usage(payload.get("usage"))
+                cost = normalise_cost(payload.get("total_cost_usd"))
                 payload = payload["structured_output"]
             elif payload.get("type") == "result":
                 usage = normalise_usage(payload.get("usage"))
+                cost = normalise_cost(payload.get("total_cost_usd"))
                 inner = payload.get("result")
                 payload = decode(inner) if isinstance(inner, str) else inner
         if payload is None:
             raise CliError(f"claude returned no result: {stdout[:300]!r}")
-        return Report(payload=payload, usage=usage, raw=stdout)
+        return Report(payload=payload, usage=usage, raw=stdout, cost=cost)

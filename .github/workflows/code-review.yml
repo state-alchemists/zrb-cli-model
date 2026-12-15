@@ -1,22 +1,25 @@
 name: "Code Review"
 run-name: "Review PR #${{ github.event.pull_request.number }} by ${{ github.actor }}"
 
-# `pull_request_target`, not `pull_request`, and that word is the security
-# boundary of this file.
+# `pull_request`, not `pull_request_target`: this repository refuses
+# `pull_request_target` outright. A ten-line minimal workflow with that event,
+# in this repository, ends in `startup_failure` with zero jobs and no exposed
+# reason, while zrb's own review workflow on the same event runs fine from the
+# same org and the two repositories' Actions settings are identical.
 #
-# GitHub resolves a `pull_request` workflow from the pull request's *merge
-# commit*, so a branch could edit this file and have its own copy run with the
-# model key in the environment. `pull_request_target` resolves it from the base
-# branch, which a pull request cannot change, and still fires the moment the
-# pull request opens.
+# What that costs: a `pull_request` run resolves the workflow file from the
+# pull request's merge commit, so a branch that edits this file runs its own
+# copy. Two things bound it. Secrets are not passed to fork pull requests at
+# all, and the guards below keep forks out entirely; only a same-repo branch can
+# reach this job, which means only someone who already has write access.
 #
-# The rule that makes the switch safe: this workflow never runs the pull
-# request's code. It checks out the base branch and fetches the head as git
-# objects only; `zrb` reads that as a diff. Never add a checkout of the head
-# here — its `zrb_init.py` is the file that defines `submit-comment`, so
-# checking it out would execute the change under review.
+# The rule that stays: this workflow never runs the pull request's code. It
+# checks out the base branch and fetches the head as git objects only; `zrb`
+# reads that as a diff. Never add a checkout of the head here — its
+# `zrb_init.py` is the file that defines `submit-comment`, so checking it out
+# would execute the change under review.
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
 

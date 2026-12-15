@@ -83,3 +83,29 @@ ZRB_CLI_MODEL=claude zrb llm chat
 python -m pytest                     # unit tests, no network
 ZRB_CLI_MODEL_E2E=1 python -m pytest -m integration   # runs the real binary
 ```
+
+## Releasing
+
+Publishing runs on a tag, never from a laptop. Bump `version` in
+`pyproject.toml`, add the entry to `CHANGELOG.md`, merge to `main`, then:
+
+```bash
+git tag v0.1.3
+git push origin v0.1.3
+```
+
+The workflow checks the tag against `pyproject.toml`, runs ruff and the suite,
+builds, and uploads. There is no token anywhere: PyPI's trusted publisher holds
+the trust, and the job proves it with an OIDC token.
+
+Three names on PyPI must match this repository, or the upload is refused with
+`invalid-publisher`:
+
+| Field | Value |
+| --- | --- |
+| Repository | `state-alchemists/zrb-cli-model` |
+| Workflow | `release.yml` |
+| Environment | `pypi` |
+
+A version cannot be withdrawn from PyPI, so a wrong tag is fixed by publishing
+the next one, not by deleting the old.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 - **Fix: an agent with an `output_type` failed every round.** pydantic-ai keeps a
   shaped turn's answer out of `function_tools`: it arrives as an output tool

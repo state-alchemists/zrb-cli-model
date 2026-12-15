@@ -1,5 +1,4 @@
 name: "Code Review"
-run-name: "Review PR #${{ github.event.pull_request.number }} by ${{ github.actor }}"
 
 # `pull_request_target`, not `pull_request`, and that word is the security
 # boundary of this file.

@@ -33,11 +33,10 @@ jobs:
     # test is the barrier that keeps a drive-by pull request from spending
     # tokens or reaching the model key. The head-repo check keeps fork runs out
     # entirely, which is also what makes the review's cost predictable.
-    if: >-
-      (github.event.pull_request.author_association == 'OWNER' ||
-       github.event.pull_request.author_association == 'MEMBER' ||
-       github.event.pull_request.author_association == 'COLLABORATOR') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    # Same-repo head only. Under `pull_request`, GitHub withholds secrets from
+    # fork pull requests already, so this is the belt to that braces: a fork can
+    # open a pull request and this job will not run for it.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Least privilege, named. pull-requests: write is what lets the review post

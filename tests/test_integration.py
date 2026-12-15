@@ -10,6 +10,7 @@ import pytest
 from pydantic_ai.messages import ModelRequest, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.tools import ToolDefinition
+
 from zrb_cli_model.drivers.claude import ClaudeDriver
 from zrb_cli_model.model import CliModel
 

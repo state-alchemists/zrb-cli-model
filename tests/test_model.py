@@ -11,6 +11,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.tools import ToolDefinition
+
 from zrb_cli_model.drivers.base import Report
 from zrb_cli_model.model import CliModel
 

@@ -10,6 +10,7 @@ from pydantic_ai.messages import (
     UserPromptPart,
 )
 from pydantic_ai.tools import ToolDefinition
+
 from zrb_cli_model.prompt import REPLY_INSTRUCTION, render
 
 BASH = ToolDefinition(

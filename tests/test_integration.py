@@ -7,12 +7,21 @@ import asyncio
 import os
 
 import pytest
+from pydantic import BaseModel
+from pydantic_ai import Agent
 from pydantic_ai.messages import ModelRequest, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.tools import ToolDefinition
 
 from zrb_cli_model.drivers.claude import ClaudeDriver
 from zrb_cli_model.model import CliModel
+
+
+class Answer(BaseModel):
+    """A shaped answer, the way zrb's voice turn asks for one."""
+
+    spoken: str
+    body: str = ""
 
 pytestmark = [
     pytest.mark.integration,
@@ -63,4 +72,11 @@ def test_claude_calls_the_tool_zrb_offered():
     arguments = part.args
     assert isinstance(arguments, dict), f"args should be an object, got {arguments!r}"
     assert arguments.get("text")
+
+
+def test_claude_fills_the_answer_shape_when_one_is_offered():
+    """0.1.3's failure, live: a shaped turn with the output tool in front of it."""
+    agent = Agent(CliModel(ClaudeDriver()), output_type=Answer, retries=0)
+    result = agent.run_sync("Say hi in three words.")
+    assert result.output.spoken
 

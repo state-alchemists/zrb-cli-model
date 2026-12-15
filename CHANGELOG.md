@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- **Publishing runs on a tag, not on a laptop.** Pushing `v*` runs
+  `.github/workflows/release.yml`: it refuses a tag whose version disagrees with
+  `pyproject.toml`, runs ruff and the suite, builds, and uploads through PyPI's
+  trusted publisher. No token is stored anywhere; the OIDC token proves the
+  repository and the workflow file.
+- **Nothing in the library changed.** This release exists to run that pipeline
+  end to end for the first time.
+
 ## 0.1.2
 
 - **Fix: a round on `claude` reported no tokens and no cost.** The driver passed

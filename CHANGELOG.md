@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+- **Fix: a shaped turn's schema still allowed prose.** 0.1.4 offered the output
+  tool, and `claude` answered in `say` anyway — the schema kept `say` beside
+  `tool`, nothing required `tool`, and the CLI took the legal path. pydantic-ai
+  rejected the text and asked again; the same prose came back three times.
+  A shaped turn's schema now has no `say` and requires `tool`, and the reply
+  rule says so. Two live rounds against the real binary returned `SpokenReply`
+  in 5.6 s and 4.5 s, with no retries.
+
 ## 0.1.4
 
 - **Fix: an agent with an `output_type` failed every round.** pydantic-ai keeps a

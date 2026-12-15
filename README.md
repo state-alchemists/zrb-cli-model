@@ -98,14 +98,20 @@ The workflow checks the tag against `pyproject.toml`, runs ruff and the suite,
 builds, and uploads. There is no token anywhere: PyPI's trusted publisher holds
 the trust, and the job proves it with an OIDC token.
 
-Three names on PyPI must match this repository, or the upload is refused with
+Two fields on PyPI must match this repository, or the upload is refused with
 `invalid-publisher`:
 
 | Field | Value |
 | --- | --- |
 | Repository | `state-alchemists/zrb-cli-model` |
 | Workflow | `release.yml` |
-| Environment | `pypi` |
+
+The Environment field is blank on PyPI, and blank means any: warehouse's
+`_check_environment` returns `True` when the publisher has no environment, so a
+job that declares `pypi` — this one does — still publishes. Filling the field in
+would make the environment a third requirement, and the job's `pypi` block is
+where a required-reviewer rule would go if a human gate is ever wanted before an
+upload that cannot be undone.
 
 A version cannot be withdrawn from PyPI, so a wrong tag is fixed by publishing
 the next one, not by deleting the old.

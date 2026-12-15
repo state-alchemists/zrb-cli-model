@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- `Requires-Python` is now `>=3.11`, which is what `pydantic-ai-slim` 2.77
+  declares. 0.1.0 said `>=3.10`, so a 3.10 interpreter got as far as resolving
+  dependencies before failing. Nothing else changed.
+
 ## 0.1.0
 
 First release.

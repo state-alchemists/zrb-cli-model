@@ -28,6 +28,14 @@ def test_schema_with_tools_pins_their_names():
     assert "anyOf" not in schema
 
 
+def test_a_shaped_schema_refuses_prose():
+    schema = build_schema(["final_result"], require_tool=True)
+    assert schema["required"] == ["tool"]
+    assert "say" not in schema["properties"]
+    assert schema["properties"]["tool"]["enum"] == ["final_result"]
+    assert "oneOf" not in schema
+
+
 def test_tool_call_is_read():
     decision = parse_decision({"tool": "bash", "arguments": {"cmd": "ls"}}, ["bash"])
     assert decision == ToolCall(tool_name="bash", arguments={"cmd": "ls"})

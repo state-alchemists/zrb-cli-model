@@ -53,12 +53,19 @@ class Answer:
 Decision = ToolCall | Answer
 
 
-def build_schema(tool_names: Iterable[str]) -> dict[str, Any]:
+def build_schema(
+    tool_names: Iterable[str], require_tool: bool = False
+) -> dict[str, Any]:
     """The JSON schema the CLI's reply must satisfy.
 
     Without tools the only legal reply is an answer, so the schema says that and
     nothing else — a schema offering a choice of one is a schema that invites a
     stray tool call.
+
+    `require_tool` is for a shaped turn: the answer is one of these calls, so the
+    schema drops `say` and requires `tool`. Leaving `say` in is not neutral — it
+    is a legal way to answer, and a CLI takes it. Then pydantic-ai rejects the
+    prose it produced, asks again, and gets the same prose back.
     """
     names = sorted(tool_names)
     if not names:
@@ -70,23 +77,28 @@ def build_schema(tool_names: Iterable[str]) -> dict[str, Any]:
             "required": [SAY_KEY],
             "additionalProperties": False,
         }
-    return {
-        "type": "object",
-        "properties": {
-            TOOL_KEY: {
-                "type": "string",
-                "enum": names,
-                "description": _TOOL_DESCRIPTION,
-            },
-            ARGUMENTS_KEY: {"type": "object", "description": _ARGUMENTS_DESCRIPTION},
-            SAY_KEY: {"type": "string", "description": _SAY_DESCRIPTION},
+    properties: dict[str, Any] = {
+        TOOL_KEY: {
+            "type": "string",
+            "enum": names,
+            "description": _TOOL_DESCRIPTION,
         },
+        ARGUMENTS_KEY: {"type": "object", "description": _ARGUMENTS_DESCRIPTION},
+    }
+    schema: dict[str, Any] = {
+        "type": "object",
+        "properties": properties,
         # No top-level `oneOf`: the API rejects it outright ("input_schema does
         # not support oneOf, allOf, or anyOf at the top level"), so the
         # either-or rule is enforced by `parse_decision` and by the reply
         # instruction instead.
         "additionalProperties": False,
     }
+    if require_tool:
+        schema["required"] = [TOOL_KEY]
+    else:
+        properties[SAY_KEY] = {"type": "string", "description": _SAY_DESCRIPTION}
+    return schema
 
 
 def parse_decision(payload: object, known_tools: Iterable[str] = ()) -> Decision:

@@ -32,14 +32,14 @@ REPLY_INSTRUCTION = (
     "Otherwise put the reply in `say`."
 )
 
-#: The rule when the turn is shaped. It names the output call as what the turn
-#: reads without claiming prose is refused: a turn that also takes text is still
-#: better served by the call, so one wording covers both.
+#: The rule when the turn is shaped. `say` is not offered in that schema, and the
+#: rule says so plainly: a CLI told only that the call "is what the turn reads"
+#: answers in prose anyway when prose is a legal object.
 SHAPED_REPLY_INSTRUCTION = (
-    "Reply with exactly one JSON object and nothing else. "
-    "Name a tool in `tool` when the work needs one. "
-    "When the turn is finished, name {names} in `tool` and put every field of the "
-    "answer in `arguments` — that call is what this turn reads."
+    "Reply with exactly one JSON object and nothing else, naming a tool in `tool`. "
+    "Name a work tool while the work needs one. When the turn is finished, name "
+    "{names} and put every field of the answer in `arguments`. There is no `say` "
+    "in this reply: prose is not an answer here."
 )
 
 

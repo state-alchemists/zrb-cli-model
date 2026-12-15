@@ -122,7 +122,10 @@ class CliModel(Model):
         model_request_parameters: ModelRequestParameters,
     ) -> Report:
         tools = _offered_tools(model_request_parameters)
-        schema = build_schema(tool.name for tool in tools)
+        schema = build_schema(
+            [tool.name for tool in tools],
+            require_tool=bool(model_request_parameters.output_tools),
+        )
         text = prompt_renderer.render(
             messages,
             model_request_parameters.function_tools,

@@ -120,14 +120,15 @@ def test_the_schema_offers_exactly_the_tools_zrb_declared():
     assert driver.calls[0]["schema"]["properties"]["tool"]["enum"] == ["bash"]
 
 
-def test_the_schema_offers_the_answer_shape_too():
+def test_the_schema_offers_the_answer_shape_and_no_prose():
     driver = FakeDriver({"say": "ok"})
     model = CliModel(driver, runner=lambda argv: "")
     _ask(model, _params([BASH], [FINAL_RESULT]))
-    assert driver.calls[0]["schema"]["properties"]["tool"]["enum"] == [
-        "bash",
-        "final_result",
-    ]
+    schema = driver.calls[0]["schema"]
+    assert schema["properties"]["tool"]["enum"] == ["bash", "final_result"]
+    # A shaped turn's answer is a call: `say` is not an option to be taken.
+    assert "say" not in schema["properties"]
+    assert schema["required"] == ["tool"]
 
 
 def test_a_call_to_the_answer_shape_is_read_as_a_tool_call():
